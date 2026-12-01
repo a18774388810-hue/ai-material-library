@@ -72,6 +72,7 @@
 <div class="wrap">
   <header>
     <h1>访问数据</h1>
+    <span class="badge" id="fresh" title="素材数据的最后更新时间">素材数据读取中…</span>
     <span class="badge" id="stamp">读取中…</span>
     <span class="grow"></span>
     <button id="reload">刷新</button>
@@ -292,6 +293,28 @@ async function load(){
       '<br><br>常见原因：表还没建（执行 supabase_schema.sql）、或 RPC 函数 <code>stats_overview</code> 没创建成功。');
   }
 }
+
+// 素材数据新鲜度：超过 2 天未更新就标红，避免又出现「9 天没更新没人发现」
+(function freshness(){
+  fetch('meta.json?_=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(m){
+      var el = $('fresh');
+      if(!m || !el) return;
+      var t = new Date((m.updated || '').replace(' ', 'T'));
+      var days = isNaN(t.getTime()) ? 0 : Math.floor((Date.now() - t.getTime()) / 86400000);
+      var base = '素材数据 ' + m.date_label + ' · 今日新增 ' + m.new_count + ' 条';
+      if(days >= 2){
+        el.textContent = '⚠ ' + base + '（已 ' + days + ' 天未更新）';
+        el.style.color = '#ff7a90';
+        el.style.borderColor = 'rgba(254,44,85,.55)';
+        el.style.background = 'rgba(254,44,85,.12)';
+      }else{
+        el.textContent = base;
+      }
+    })
+    .catch(function(){});
+})();
 
 $('reload').addEventListener('click', load);
 load();
