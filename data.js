@@ -1,6 +1,6 @@
 /* AI 素材库 · 数据文件 —— 由 scripts/build_data.py 从 pool.json 生成，勿手改 */
 window.MATERIALS = {
- "updated": "2026-12-25 00:08",
+ "updated": "2026-12-25 00:30",
  "date_label": "12月25日",
  "demo": false,
  "new_count": 175,
